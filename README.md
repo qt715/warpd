@@ -4,11 +4,15 @@ Standalone native Rust + CUDA inference server for **WARP** looped hybrid archit
 
 Zero Python runtime overhead. OpenAI-compatible HTTP/SSE API (`/v1/chat/completions`, `/v1/models`, `/health`) with continuous batching, hybrid GPU/CPU radix prefix caching, CUDA Graphs, and lazy `llguidance` grammar-constrained XML tool calling.
 
+- **Technical Report (kernel architecture, ablations & benchmarks)**: **[`TECHNICAL_REPORT.md`](https://github.com/qt715/hua-4b-experimental/blob/main/docs/TECHNICAL_REPORT.md)** (Section 12)
+- **Model Weights (`v14.7`, Apache-2.0)**: **[huggingface.co/sxlvia/Hua-4B-Experimental](https://huggingface.co/sxlvia/Hua-4B-Experimental)**
+- **Training & Quantization Code**: **[github.com/qt715/hua-4b-experimental](https://github.com/qt715/hua-4b-experimental)**
+
 ## Highlights
 
 - **Looped Hybrid Core (`T=1..5`)**: Executes prelude (`L0..L7`), looped recurrent core (`L8..L23` with isolated per-loop Gated DeltaNet state slots and shared paged Q4 KV cache), and coda (`L24..L31`).
 - **Custom CUDA Kernels (`csrc/`)**:
-  - `warp_kernels.cu`: W4A16 Group-128 GEMV, fused RMSNorm/RoPE/SwiGLU, paged Q4 KV cache (FWHT-256 + Rademacher rotation), QSA top-K sparse attention, and orthogonal projection.
+  - `warp_kernels.cu`: W4A16 Group-128 GEMV, fused RMSNorm/RoPE/SwiGLU, paged Q4 KV cache (TurboQuant FWHT-256 + Rademacher rotation + KVarN RMS scaling), QSA top-K sparse attention, and orthogonal projection.
   - `warpd_w4_tc.cu`: Zero-scratch fused W4A16 Group-128 Tensor-Core GEMM (`mma.m16n8k16`, `M=2..64`) eliminating intermediate dequant HBM traffic under concurrency.
   - `warpd_deltanet_chunk.cu`: Zero-scratch 16-token WY-representation Tensor-Core Gated DeltaNet chunk prefill.
   - `warpd_aux.cu`: `mma.m16n8k16` + `cp.async` FlashAttention-2 GQA prefill, warp-shuffle FWHT-256, `float4` NCM quantization, vectorized 128-bit W4 dequant.
@@ -89,10 +93,26 @@ CUDA_VISIBLE_DEVICES= cargo test --release
 CUDA_VISIBLE_DEVICES= WARPD_BUNDLE_DIR=./bundle cargo test --release
 ```
 
-## Related Repositories
+## Citation
 
-- **Model Weights**: [sxlvia/Hua-4B-Experimental](https://huggingface.co/sxlvia/Hua-4B-Experimental)
-- **Training & Quantization Research**: [qt715/hua-4b-experimental](https://github.com/qt715/hua-4b-experimental)
+```bibtex
+@software{warpd2026,
+  title   = {warpd: Native Rust + CUDA Inference Server for WARP Looped Hybrid Architectures},
+  author  = {sxlvia (qt715)},
+  year    = {2026},
+  month   = dec,
+  url     = {https://github.com/qt715/warpd},
+  license = {Apache-2.0}
+}
+```
+
+## Key References
+
+- **Gated Delta Networks** — Yang, Kautz & Hatamizadeh, ICLR 2025 (`arXiv:2412.06464`)
+- **LoopUS / Ouro / MELT / Attention Residuals** — Park et al. (`arXiv:2605.11011`), Zhu et al. (`arXiv:2510.25741`), Conchello Vendrell et al. (`arXiv:2605.07721`), Kimi Team (`arXiv:2603.15031`)
+- **TurboQuant & KVarN** — Zandieh et al., ICLR 2026 (`arXiv:2504.19874`), Huawei Research (`arXiv:2606.03458`)
+- **Next-Concept Modeling (NCM)** — Stanford Research (`arXiv:2610.14162`)
+- **LLGuidance** — Microsoft / Guidance-AI (`https://github.com/guidance-ai/llguidance`)
 
 ## License
 

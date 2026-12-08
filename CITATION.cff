@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+title: "warpd: Native Rust + CUDA Inference Server for WARP Looped Hybrid Architectures"
+message: "If you use warpd in your research or deployment, please cite it using the metadata below."
+type: software
+authors:
+  - alias: "sxlvia (qt715)"
+repository-code: "https://github.com/qt715/warpd"
+url: "https://github.com/qt715/warpd"
+license: Apache-2.0
+date-released: "2026-12-08"
+keywords:
+  - llm-inference
+  - cuda
+  - rust
+  - looped-transformer
+  - gated-deltanet
+  - w4a16
+  - llguidance
