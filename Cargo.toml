@@ -1,0 +1,50 @@
+[package]
+name = "warpd"
+version = "0.1.0"
+edition = "2024"
+description = "Native Rust + CUDA serving daemon for the WARP looped Hua-4B (Qwen3.5) engine"
+license = "Apache-2.0"
+repository = "https://github.com/qt715/warpd"
+readme = "README.md"
+build = "build.rs"
+
+[lib]
+name = "warpd"
+path = "src/lib.rs"
+
+[[bin]]
+name = "warpd"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1.0.105"
+axum = "0.8.9"
+base64 = "0.22"
+clap = { version = "4.6", features = ["derive", "env"] }
+crossbeam-channel = "0.5"
+futures = "0.3"
+half = "2.7.1"
+llguidance = "1.9.1"
+memmap2 = "0.9.12"
+parking_lot = "0.12"
+rand = { version = "0.9", features = ["small_rng"] }
+regex = "1"
+rusqlite = { version = "0.37", features = ["bundled"] }
+safetensors = "0.8.0"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
+tokenizers = "0.21.4"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "sync", "time", "signal"] }
+tokio-stream = "0.1"
+toktrie = "1.9.1"
+toktrie_hf_tokenizers = "1.9.1"
+tower-http = { version = "0.6", features = ["cors"] }
+
+[profile.release]
+opt-level = 3
+codegen-units = 16
+lto = "thin"
+debug = false
+
+[profile.test]
+opt-level = 2
